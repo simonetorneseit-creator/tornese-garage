@@ -1,0 +1,14 @@
+{
+  "name": "Tornese Garage",
+  "short_name": "Tornese Garage",
+  "description": "Diagnosi auto in sola lettura, scadenze e manutenzioni",
+  "lang": "it",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0f1a",
+  "theme_color": "#0b0f1a",
+  "icons": [
+    { "src": "assets/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

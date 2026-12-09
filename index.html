@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tornese Garage</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0f1a">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="gate" class="gate" hidden></div>
+<div class="wrap">
+<header>
+  <img class="logo" src="assets/logo.svg" alt="">
+  <div class="titles"><h1>Tornese Garage</h1><span class="sub">Diagnosi auto · Fiat Tipo &amp; VW up!</span></div>
+  <span class="badge">SOLA LETTURA · nessuna modifica alla centralina</span>
+  <span class="who"><span id="who">—</span> <button id="btnSwitch" class="small">Cambia pilota</button></span>
+  <img class="car" src="assets/banner-car.svg" alt="">
+</header>
+
+<section class="panel" id="connect">
+  <label>Auto
+    <select id="vehicle">
+      <option>Fiat Tipo (2015)</option>
+      <option>Volkswagen up! 1.0 benzina (2019)</option>
+      <option>Altra auto</option>
+    </select>
+  </label>
+  <label>Collegamento
+    <select id="kind">
+      <option value="sim">Simulatore (senza auto)</option>
+      <option value="serial">USB / Bluetooth classico (PC)</option>
+      <option value="ble">Bluetooth Low Energy (PC / Android)</option>
+    </select>
+  </label>
+  <label id="scLabel">Scenario simulato <select id="scenario"></select></label>
+  <label id="baudLabel" hidden>Baud <select id="baud"><option>38400</option><option>115200</option><option>9600</option><option>500000</option></select></label>
+  <button id="btnConnect" class="primary">Connetti</button>
+  <button id="btnDisconnect" hidden>Disconnetti</button>
+  <span id="status" class="status">Non connesso</span>
+</section>
+
+<div id="alerts"></div>
+
+<nav id="tabs">
+  <button data-tab="config">Configurazione</button>
+  <button data-tab="live" class="active">Dati live</button>
+  <button data-tab="dtc">Errori</button>
+  <button data-tab="monitors">Prontezza</button>
+  <button data-tab="analysis">Analisi</button>
+  <button data-tab="docs">Documenti</button>
+  <button data-tab="history">Storico</button>
+  <button data-tab="report">Report</button>
+  <button data-tab="audit">Registro</button>
+  <button data-tab="log">Log</button>
+</nav>
+
+<main>
+  <section id="tab-config" class="tab" hidden><div id="configOut"></div></section>
+  <section id="tab-audit" class="tab" hidden><div id="auditOut"></div></section>
+  <section id="tab-live" class="tab"><div id="liveGrid" class="grid"><p class="hint">Connetti per vedere i dati.</p></div></section>
+  <section id="tab-dtc" class="tab" hidden>
+    <button id="btnReadDtc">Rileggi codici errore</button>
+    <div id="dtcOut"><p class="hint">Nessuna lettura ancora.</p></div>
+  </section>
+  <section id="tab-monitors" class="tab" hidden><div id="monOut"><p class="hint">Nessuna lettura ancora.</p></div></section>
+  <section id="tab-analysis" class="tab" hidden><div id="anaOut"><p class="hint">Nessuna lettura ancora.</p></div></section>
+  <section id="tab-docs" class="tab" hidden><div id="docsOut"></div></section>
+  <section id="tab-history" class="tab" hidden>
+    <button id="btnSave" class="primary">Salva lettura attuale</button>
+    <span class="hint" id="histNote">Le letture restano solo su questo dispositivo. Elenco per l'auto selezionata in alto.</span>
+    <div id="histOut"></div>
+  </section>
+  <section id="tab-report" class="tab" hidden>
+    <button id="btnCopy">Copia</button> <button id="btnDownload">Scarica .txt</button> <button id="btnPrint">Stampa</button>
+    <pre id="reportOut"></pre>
+  </section>
+  <section id="tab-log" class="tab" hidden><pre id="logOut"></pre></section>
+</main>
+
+<footer><span id="ver"></span><br>Le indicazioni sono orientative e non sostituiscono la diagnosi di un meccanico. L'app non scrive, non cancella e non codifica nulla.</footer>
+</div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

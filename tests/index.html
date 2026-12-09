@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>Test</title>
+<style>body{font:14px monospace;background:#111;color:#ddd;padding:16px}.ok{color:#3fb950}.ko{color:#f85149}</style></head>
+<body><h2>Test Analizzatore Auto</h2><div id="out"></div><div id="sum"></div>
+<script type="module">
+import { assertReadOnly, ForbiddenCommandError } from '../js/obd/safety.js';
+import { parseResponse } from '../js/obd/parse.js';
+import { decodeDtc, dtcsFromMessage, describeDtc } from '../js/obd/dtc.js';
+import { decodePid } from '../js/obd/pids.js';
+import { decodeMonitorStatus } from '../js/obd/monitors.js';
+import { Elm327 } from '../js/obd/elm327.js';
+import { SimTransport } from '../js/transports/sim.js';
+import { analyze } from '../js/analysis.js';
+
+const out = document.getElementById('out'); let pass = 0, fail = 0;
+const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+async function t(name, fn) {
+  try { const r = await fn(); if (r === false) throw new Error('falso'); pass++; out.insertAdjacentHTML('beforeend', `<div class="ok">✔ ${name}</div>`); }
+  catch (e) { fail++; out.insertAdjacentHTML('beforeend', `<div class="ko">✘ ${name} — ${e.message}</div>`); }
+}
+const throws = (f) => { try { f(); } catch (e) { return e instanceof ForbiddenCommandError; } return false; };
+
+// --- sicurezza (la parte piu importante)
+await t('permette 0100, 010C, 03, 07, 0A, 0902, 020200', () => ['0100','010C','03','07','0A','0902','020200','01 0C'].every((c) => assertReadOnly(c)));
+await t('BLOCCA 04 (cancella codici)', () => throws(() => assertReadOnly('04')));
+await t('BLOCCA 08, 10, 11, 14, 22, 27, 2E, 2F, 31, 3E, 34, 36', () => ['08','10','11','14','22F190','27','2E','2F','31','3E','34','36'].every((c) => throws(() => assertReadOnly(c))));
+await t('BLOCCA AT non in lista (ATPP, ATD, ATWS)', () => ['ATPPFFSV19','ATD','ATWS','ATSH7E0'].every((c) => throws(() => assertReadOnly(c))));
+await t('BLOCCA input non esadecimale / lunghezza dispari', () => throws(() => assertReadOnly('01Z')) && throws(() => assertReadOnly('010')));
+await t('minuscole e spazi normalizzati ma 04 bloccato', () => throws(() => assertReadOnly(' 0 4 ')));
+
+// --- parsing
+await t('risposta singola con echo e SEARCHING', () => eq(parseResponse('010C\rSEARCHING...\r410C1AF8\r', '010C').messages, [[0x41,0x0c,0x1a,0xf8]]));
+await t('NO DATA e errori', () => parseResponse('NO DATA').error === 'NO DATA' && parseResponse('UNABLE TO CONNECT').error === 'UNABLE TO CONNECT' && parseResponse('?').error);
+await t('multi-frame VIN', () => { const m = parseResponse('014\r0:490201575641\r1:5A5A5A31354D5A\r2:30303030303031').messages[0]; return m.length === 20 && m[0] === 0x49; });
+await t('piu centraline = piu messaggi', () => parseResponse('4105 5A\r4105 5B'.replace(/ /g, '')).messages.length === 2);
+
+// --- DTC
+await t('decodeDtc P0301, P0420, U0100, C0035, B1234', () => decodeDtc(0x03,0x01)==='P0301' && decodeDtc(0x04,0x20)==='P0420' && decodeDtc(0xc1,0x00)==='U0100' && decodeDtc(0x40,0x35)==='C0035' && decodeDtc(0xa2,0x34)==='B2234');
+await t('dtcsFromMessage ignora padding 0000', () => eq(dtcsFromMessage([0x43,0x03,0x01,0x04,0x20,0,0]), ['P0301','P0420']));
+await t('dtcsFromMessage con byte conteggio', () => eq(dtcsFromMessage([0x43,0x01,0x03,0x01]), ['P0301']));
+await t('descrizioni: nota e sconosciuta', () => describeDtc('P0420').known && !describeDtc('P1234').known);
+
+// --- PID
+await t('rpm 1AF8 = 1726', () => decodePid(0x0c, [0x1a,0xf8]) === 1726);
+await t('temp 7B = 83 C, velocita, carico', () => decodePid(0x05,[0x7b])===83 && decodePid(0x0d,[60])===60 && Math.round(decodePid(0x04,[255]))===100);
+await t('correzione carburante 80=0%, 90=+12.5%', () => decodePid(0x07,[0x80])===0 && decodePid(0x07,[0x90])===12.5);
+await t('monitor: MIL + 2 codici, catalizzatore incompleto', () => { const m = decodeMonitorStatus([0x82,0x07,0x65,0x01]); return m.mil && m.dtcCount===2 && m.monitors.find(x=>x.name==='Catalizzatore').complete===false && m.monitors.find(x=>x.name==='Sonda lambda').complete===true; });
+
+// --- end to end con simulatore
+async function connect(sc) { const tr = new SimTransport(sc); await tr.open(); const o = new Elm327(tr); const info = await o.init(); return { o, info }; }
+await t('E2E sano: init, PID supportati, nessun DTC', async () => { const { o, info } = await connect('sano'); const d = await o.readDtcs(); return info.supported.includes(0x0c) && info.supported.includes(0x42) && d.stored.length === 0; });
+await t('E2E accensione: DTC, VIN, MIL, freeze frame, analisi', async () => {
+  const { o } = await connect('accensione');
+  const d = await o.readDtcs(); const vin = await o.readVin(); const m = await o.readMonitorStatus(); const f = await o.readFreezeFrame();
+  const a = analyze({ dtcs: d, live: { 0x07: await o.readPid(0x07), 0x0c: 900 }, monitors: m, freeze: f });
+  return eq(d.stored, ['P0301','P0300']) && eq(d.pending, ['P0171']) && vin === 'ZFA31200000SIM001' && m.mil && f.dtc === 'P0301' && f.values[0x0c] === 2100 && a.some((x) => x.level === 'alert') && a.some((x) => /lungo termine/.test(x.text));
+});
+await t('E2E batteria: tensione bassa segnalata', async () => { const { o } = await connect('batteria'); const v = await o.readPid(0x42); const a = analyze({ dtcs: await o.readDtcs(), live: { 0x42: v, 0x0c: 900 }, monitors: null }); return v < 12 && a.some((x) => /alternatore/.test(x.text)); });
+await t('E2E: un comando vietato non arriva mai al trasporto', async () => { const tr = new SimTransport('sano'); await tr.open(); let sent = []; const w = tr.write.bind(tr); tr.write = (s) => { sent.push(s); return w(s); }; const o = new Elm327(tr); let blocked = false; try { await o.raw('04'); } catch (e) { blocked = e instanceof ForbiddenCommandError; } return blocked && sent.length === 0; });
+
+// --- storico
+import { makeSnapshot, loadHistory, addSnapshot, deleteSnapshot, compareSnapshots } from '../js/history.js';
+const fake = () => { const m = {}; return { getItem: (k) => m[k] ?? null, setItem: (k, v) => { m[k] = v; } }; };
+const snap = (dtcs, mil, values) => makeSnapshot({ vehicle: 'X', dtcs, monitors: { mil, monitors: [{ name: 'Catalizzatore', complete: false }] }, live: values, findings: [] });
+await t('storico: salva, rilegge, elimina', () => { const st = fake(); const s = snap({ stored: ['P0301'], pending: [], permanent: [] }, true, { 0x07: 5 }); addSnapshot(s, st); const ok1 = loadHistory(st).length === 1 && loadHistory(st)[0].incomplete[0] === 'Catalizzatore'; deleteSnapshot(s.id, st); return ok1 && loadHistory(st).length === 0; });
+await t('storico: storage corrotto non rompe nulla', () => loadHistory({ getItem: () => '{non json' }).length === 0);
+await t('confronto: nuovi, scomparsi, ancora presenti, MIL, valori', () => {
+  const a = snap({ stored: ['P0301', 'P0420'], pending: [], permanent: [] }, true, { 0x07: 14, 0x42: 12.1 });
+  const b = snap({ stored: ['P0420'], pending: ['P0171'], permanent: [] }, false, { 0x07: 4, 0x42: 13.9 });
+  const c = compareSnapshots(a, b);
+  return eq(c.newCodes, ['P0171']) && eq(c.goneCodes, ['P0301']) && eq(c.stillCodes, ['P0420']) && c.milChanged.to === false && c.values.length === 2;
+});
+
+// --- scadenze, pagamenti, promemoria
+import { daysUntil, statusOf, nextRevision, addMonths, vehicleDocs, setPaid, renewItem, upcoming, collectNotifications, toIcs, itemStatus } from '../js/docs.js';
+const D = (s) => new Date(s + 'T12:00:00');
+await t('daysUntil e statusOf', () => daysUntil('2026-12-20', D('2026-12-09')) === 11 && daysUntil('2026-12-01', D('2026-12-09')) === -8 && daysUntil('', D('2026-12-09')) === null && statusOf(-3).level === 'alert' && statusOf(10).level === 'warn' && statusOf(90).level === 'ok');
+await t('nextRevision: 4 anni dalla immatricolazione, poi 2 anni', () => nextRevision('2015-06-10', '') === '2019-06-30' && nextRevision('2015-06-10', '2025-03-12') === '2027-03-31' && nextRevision('', '') === null);
+await t('addMonths: fine mese e anno bisestile', () => addMonths('2026-01-31', 1) === '2026-02-28' && addMonths('2027-12-15', 12) === '2028-12-15' && addMonths('2023-12-31', 2) === '2024-02-29');
+await t('pagato: stato, storico pagamenti, annulla', () => {
+  const db = {}; const v = vehicleDocs(db, 'A'); const bollo = v.items[0]; bollo.date = '2026-12-20'; bollo.amount = '215,40';
+  setPaid(v, bollo.id, true, '2026-12-09');
+  const ok1 = itemStatus(bollo, D('2026-12-09')).label === 'pagato' && v.payments.length === 1 && upcoming(db, 60, D('2026-12-09')).length === 0;
+  setPaid(v, bollo.id, false);
+  return ok1 && v.payments.length === 0 && upcoming(db, 60, D('2026-12-09')).length === 1;
+});
+await t('rinnovo: +12 mesi, torna da pagare, promemoria azzerati', () => { const v = vehicleDocs({}, 'A'); const it = v.items[0]; it.date = '2026-12-31'; it.paid = true; it.notified = 0; return renewItem(it) && it.date === '2027-12-31' && !it.paid && it.notified === null && !renewItem(v.items[4]); });
+await t('promemoria: una volta per soglia, non per le pagate', () => {
+  const db = {}; const v = vehicleDocs(db, 'A'); v.items[0].date = '2026-12-25'; // fra 16 giorni
+  const a = collectNotifications(db, D('2026-12-09'));          // supera la soglia 30 -> 1 avviso
+  const b = collectNotifications(db, D('2026-12-09'));          // stessa soglia -> niente
+  const c = collectNotifications(db, D('2026-12-12'));          // 13 giorni: soglia 14 -> 1 avviso
+  const d = collectNotifications(db, D('2027-01-05'));          // scaduta -> 1 avviso
+  v.items[0].paid = true; v.items[1].date = '2026-12-10'; v.items[1].paid = true;
+  const e = collectNotifications(db, D('2026-12-09'));          // pagata -> niente
+  return a.length === 1 && b.length === 0 && c.length === 1 && d.length === 1 && d[0].days < 0 && e.length === 0;
+});
+await t('ics: eventi, promemoria, caratteri speciali', () => { const s = toIcs([{ vehicle: 'Fiat, Tipo', label: 'Bollo', date: '2026-12-31' }, { vehicle: 'x', label: 'y', date: '' }], D('2026-12-09')); return s.includes('DTSTART;VALUE=DATE:20261231') && s.includes('Fiat\\, Tipo') && s.includes('TRIGGER:-P14D') && (s.match(/BEGIN:VEVENT/g) || []).length === 1; });
+
+// --- sicurezza: registro a catena, PIN, profili
+import { audit, loadAudit, verifyChain, AUDIT_KEY } from '../js/audit.js';
+import { loadProfiles, setPin, checkPin, removePin, PROFILES_KEY } from '../js/profiles.js';
+import { sha256Hex } from '../js/security.js';
+const fs2 = () => { const m = {}; return { getItem: (k) => m[k] ?? null, setItem: (k, v) => { m[k] = v; }, m }; };
+await t('sha256 noto ("abc")', async () => (await sha256Hex('abc')) === 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+await t('registro: catena valida con piu voci in rapida successione', async () => {
+  const st = fs2(); await Promise.all([audit('a', '1', 'Simone', st), audit('b', '2', 'Giovanni', st), audit('c', '3', 'Simone', st)]);
+  const r = await verifyChain(loadAudit(st)); return r.ok && r.count === 3 && loadAudit(st)[1].action === 'b';
+});
+await t('registro: modifica di una voce RILEVATA', async () => {
+  const st = fs2(); for (const x of ['a', 'b', 'c']) await audit(x, 'ok', 'Simone', st);
+  const l = loadAudit(st); l[1].detail = 'falsificato'; return (await verifyChain(l)).brokenAt === 2;
+});
+await t('registro: cancellazione di una voce nel mezzo RILEVATA', async () => {
+  const st = fs2(); for (const x of ['a', 'b', 'c', 'd']) await audit(x, '', 'Simone', st);
+  const l = loadAudit(st); l.splice(1, 1); return (await verifyChain(l)).ok === false;
+});
+await t('registro: chi e quando sono registrati', async () => { const st = fs2(); await audit('login', '', 'Giovanni', st); const e = loadAudit(st)[0]; return e.user === 'Giovanni' && !isNaN(Date.parse(e.ts)) && e.hash.length === 64; });
+await t('PIN: giusto ok, sbagliato no, mai salvato in chiaro', async () => {
+  const st = fs2(); await setPin('Simone', '4821', st);
+  return (await checkPin('Simone', '4821', st)).ok && !(await checkPin('Simone', '1111', st)).ok && !st.m[PROFILES_KEY].includes('4821');
+});
+await t('PIN: blocco dopo 5 errori, sblocco dopo l\'attesa', async () => {
+  const st = fs2(); await setPin('Giovanni', '1234', st); const t0 = 1_000_000; let r;
+  for (let i = 0; i < 5; i++) r = await checkPin('Giovanni', '0000', st, t0);
+  const locked = await checkPin('Giovanni', '1234', st, t0 + 1000);          // PIN giusto ma bloccato
+  const later = await checkPin('Giovanni', '1234', st, t0 + 40_000);        // dopo 30 s
+  return r.lockedSeconds > 0 && locked.ok === false && locked.lockedSeconds > 0 && later.ok === true;
+});
+await t('PIN non valido rifiutato e profili sconosciuti ignorati', async () => {
+  const st = fs2(); let bad = false; try { await setPin('Simone', 'abc', st); } catch (_) { bad = true; }
+  st.setItem(PROFILES_KEY, JSON.stringify({ Hacker: { pin: null }, Simone: { pin: { salt: 5, hash: 6 } } }));
+  const p = loadProfiles(st); return bad && !p.Hacker && Object.keys(p).join() === 'Giovanni,Simone' && p.Simone.pin === null;
+});
+await t('dati profili corrotti non rompono nulla', () => { const st = fs2(); st.setItem(PROFILES_KEY, '{rotto'); return loadProfiles(st).Simone.pin === null; });
+
+document.getElementById('sum').innerHTML = `<h3 class="${fail ? 'ko' : 'ok'}">${pass} ok, ${fail} falliti</h3>`;
+window.__testResult = { pass, fail };
+</script></body></html>
