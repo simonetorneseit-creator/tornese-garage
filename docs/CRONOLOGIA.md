@@ -9,3 +9,4 @@
 - Decisioni: Google Sign-In scartato; sincronizzazione dati rimandata (piano: cartella Drive condivisa, un file cifrato per PC).
 - Non verificato: collegamento con adattatore reale, installazione come app su un PC reale, verifica in due passaggi su GitHub.
 - Creati calendario (`ROADMAP.md`) e pagine dei task (`docs/tasks/`).
+- Calendario rimodulato: Simone in viaggio dal 20 al 23/12 e pausa festivita 24-27/12. T08 (Setup Windows) spostato da lun 21/12 a lun 28/12 e T09 (App Android) da mar 22/12 a mar 29/12; ordine e dipendenze invariati. Aggiornati tabella, pagine, titoli delle issue #8 e #9 e milestone.
