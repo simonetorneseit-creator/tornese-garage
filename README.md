@@ -3,7 +3,9 @@
 App per leggere stato ed errori dell'auto tramite un adattatore OBD-II (ELM327 e compatibili), prima di portarla dal meccanico,
 e per tenere sotto controllo scadenze e pagamenti. Piloti: Giovanni e Simone. Auto: Fiat Tipo (2015), Volkswagen up! 1.0 benzina (2019).
 
-## Sicurezza dell'auto
+**Indirizzo dell'app:** https://simonetorneseit-creator.github.io/tornese-garage/
+
+
 L'app e' **solo lettura**. Ogni comando passa da `js/obd/safety.js`, che ammette solo i servizi OBD 01, 02, 03, 07, 09, 0A.
 Cancellazione codici (04), controllo componenti, scritture, codifiche e servizi UDS sono **bloccati nel codice** e coperti da test.
 
@@ -32,8 +34,9 @@ Dopo OGNI modifica al codice: aumenta `js/version.js` e rilancia `powershell -Ex
 | Parsing, DTC, PID, prontezza, analisi, scadenze, pagamenti, promemoria, registro, PIN | Fatto, 41 test automatici passati |
 | Interfaccia e flusso pilota → configurazione | Provati nel browser con il simulatore |
 | Collegamento USB / BLE reale | Scritto, **mai provato con un adattatore vero** |
-| Installazione come app (manifest + service worker) | Scritta, **non verificata** (il service worker non si registra nel browser di prova; da provare in Chrome vero) |
-| Sincronizzazione software e dati tra le due case | **Da decidere** (serve un posto online da cui pubblicare; vedi sotto) |
+| Pubblicazione online e installazione come app | Online su GitHub Pages; service worker attivo e file integri verificati nel browser di prova. "Installa app" su Chrome/Edge **da provare sui vostri PC** |
+| Aggiornamento del software tra le due case | Automatico: ogni modifica pubblicata arriva ai PC con internet |
+| Sincronizzazione dei dati tra le due case | **Da decidere** (ora i dati restano su ciascun PC; vedi sotto) |
 | Sezione manutenzioni con elenchi a tendina | Da fare, in attesa dei file con le manutenzioni gia fatte |
 | Database codici | Solo ~90 codici generici piu comuni |
 
