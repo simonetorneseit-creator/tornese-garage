@@ -41,7 +41,7 @@ export function initGate(onLogin) {
     const input = el('input');
     input.type = 'password';
     input.inputMode = 'numeric';
-    input.maxLength = 8;
+    input.maxLength = 10;
     input.autocomplete = 'off';
     input.setAttribute('aria-label', 'PIN');
     const msg = el('p', 'status err');

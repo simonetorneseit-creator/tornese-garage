@@ -6,7 +6,8 @@ import { initDocsUI } from './docs-ui.js';
 import { APP_VERSION } from './version.js';
 import { initGate } from './gate.js';
 import { initConfigUI } from './config-ui.js';
-import { audit, currentUser } from './audit.js';
+import { audit, currentUser, loadAudit } from './audit.js';
+import { securityNotices } from './notices.js';
 import { loadProfiles, PROFILES } from './profiles.js';
 import { makeSnapshot, loadHistory, addSnapshot, deleteSnapshot, compareSnapshots } from './history.js';
 import { SimTransport, SCENARIOS } from './transports/sim.js';
@@ -54,23 +55,47 @@ function applyUser(name, fresh) {
   const p = loadProfiles()[name];
   if (p?.vehicle && [...$('#vehicle').options].some((o) => o.value === p.vehicle)) { $('#vehicle').value = p.vehicle; localStorage.setItem('vehicle', p.vehicle); renderHistory(); }
   renderDocs(); // aggiorna anche il banner delle scadenze
-  if (fresh) showTab(p?.openApp ? 'live' : 'config');
+  if (fresh) {
+    renderNotices(name);
+    showTab(p?.openApp ? 'live' : 'config');
+  }
+}
+/** Avvisi di sicurezza: cosa e' successo dall'ultimo accesso di questo pilota. */
+function renderNotices(name) {
+  const box = $('#secNotes');
+  box.replaceChildren();
+  for (const n of securityNotices(loadAudit(), name)) {
+    const d = document.createElement('div');
+    d.className = 'item ' + n.level;
+    d.textContent = '🔒 ' + n.text;
+    box.append(d);
+  }
 }
 const gate = initGate(applyUser);
 /** Esci: scollega l'auto, svuota dallo schermo i dati letti e torna alla scelta del pilota. */
-async function logout() {
-  await audit('logout', '');
+async function logout(reason = '') {
+  await audit('logout', reason);
   if (S.obd) await disconnect();
   Object.assign(S, { live: {}, stats: {}, dtcs: null, monitors: null, vin: null, freeze: null, supported: [], info: null, log: [] });
   $('#liveGrid').innerHTML = '<p class="hint">Connetti per vedere i dati.</p>';
   for (const id of ['#dtcOut', '#monOut', '#anaOut']) $(id).innerHTML = '<p class="hint">Nessuna lettura ancora.</p>';
-  for (const id of ['#histOut', '#docsOut', '#configOut', '#auditOut', '#alerts']) $(id).innerHTML = '';
+  for (const id of ['#histOut', '#docsOut', '#configOut', '#auditOut', '#alerts', '#secNotes']) $(id).innerHTML = '';
   for (const id of ['#reportOut', '#logOut']) $(id).textContent = '';
   setStatus('Non connesso');
   $('#who').textContent = '—';
   gate.show();
 }
-$('#btnSwitch').onclick = logout;
+$('#btnSwitch').onclick = () => logout();
+
+// Blocco automatico: dopo 10 minuti senza uso (mouse, tastiera, tocco) l'app si chiude e chiede di nuovo pilota/PIN.
+// Se l'auto e' collegata e sta leggendo i dati non si blocca, per non interrompere una misura in corso.
+const IDLE_MS = 10 * 60 * 1000;
+let lastActive = Date.now();
+for (const ev of ['pointerdown', 'keydown', 'touchstart', 'wheel']) window.addEventListener(ev, () => { lastActive = Date.now(); }, { passive: true });
+setInterval(() => {
+  if (!PROFILES.includes(currentUser()) || S.obd) return;
+  if (Date.now() - lastActive > IDLE_MS) logout('blocco automatico: 10 minuti senza attivita');
+}, 15000);
 const sessionUser = currentUser();
 if (PROFILES.includes(sessionUser)) applyUser(sessionUser, false);
 else gate.show();

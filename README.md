@@ -10,7 +10,7 @@ L'app e' **solo lettura**. Ogni comando passa da `js/obd/safety.js`, che ammette
 Cancellazione codici (04), controllo componenti, scritture, codifiche e servizi UDS sono **bloccati nel codice** e coperti da test.
 
 ## Accesso, registro e protezioni
-- **All'avvio** si sceglie il pilota (Giovanni / Simone), con PIN facoltativo (4-8 cifre, salvato solo come hash PBKDF2; blocco progressivo dopo 5 errori). Poi si apre la **Configurazione**.
+- **All'avvio** si sceglie il pilota (Giovanni / Simone), con PIN facoltativo (6-10 cifre, salvato solo come hash PBKDF2; blocco progressivo dopo 5 errori), pulsante **Esci**, blocco automatico dopo 10 minuti di inattivita (non scatta mentre l'auto e collegata) e avvisi all'accesso su tentativi falliti, backup importati e anomalie dall'ultima volta. Poi si apre la **Configurazione**.
 - **Registro** (scheda "Registro"): chi, cosa e quando (accessi, letture, connessioni, modifiche a scadenze/pagamenti, PIN, backup). Le voci sono concatenate con SHA-256: una modifica o cancellazione nel mezzo viene rilevata ("Verifica integrità"). Esportabile in .json/.csv e incluso nel backup.
 - **Contro la manomissione del codice:** Content-Security-Policy (nessuno script esterno, nessuna connessione verso altri siti), niente `eval` né script inline, tutto l'output e' "escapato", anti-clickjacking, controllo di integrita dei file all'avvio (`integrity.json`, generato da `scripts/make-integrity.ps1`).
 - **Limiti onesti:** i dati stanno nel browser del PC e non sono cifrati; il PIN impedisce l'uso casuale, non protegge da chi ha il PC in mano. Il registro locale puo' essere cancellato del tutto da chi ha accesso al PC (per questo va archiviato con il backup). Chi ha accesso in scrittura al luogo da cui si pubblica l'app puo' cambiare anche `integrity.json`: la difesa vera e' proteggere quell'account (verifica in due passaggi, nessun altro con permessi).
@@ -31,7 +31,7 @@ Dopo OGNI modifica al codice: aumenta `js/version.js` e rilancia `powershell -Ex
 ## Stato
 | Parte | Stato |
 |---|---|
-| Parsing, DTC, PID, prontezza, analisi, scadenze, pagamenti, promemoria, registro, PIN | Fatto, 41 test automatici passati |
+| Parsing, DTC, PID, prontezza, analisi, scadenze, pagamenti, promemoria, registro, PIN, blocco automatico, avvisi | Fatto, 46 test automatici passati |
 | Interfaccia e flusso pilota → configurazione | Provati nel browser con il simulatore |
 | Collegamento USB / BLE reale | Scritto, **mai provato con un adattatore vero** |
 | Pubblicazione online e installazione come app | Online su GitHub Pages; service worker attivo e file integri verificati nel browser di prova. "Installa app" su Chrome/Edge **da provare sui vostri PC** |

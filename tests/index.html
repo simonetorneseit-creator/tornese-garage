@@ -117,14 +117,14 @@ await t('registro: cancellazione di una voce nel mezzo RILEVATA', async () => {
 });
 await t('registro: chi e quando sono registrati', async () => { const st = fs2(); await audit('login', '', 'Giovanni', st); const e = loadAudit(st)[0]; return e.user === 'Giovanni' && !isNaN(Date.parse(e.ts)) && e.hash.length === 64; });
 await t('PIN: giusto ok, sbagliato no, mai salvato in chiaro', async () => {
-  const st = fs2(); await setPin('Simone', '4821', st);
-  return (await checkPin('Simone', '4821', st)).ok && !(await checkPin('Simone', '1111', st)).ok && !st.m[PROFILES_KEY].includes('4821');
+  const st = fs2(); await setPin('Simone', '482139', st);
+  return (await checkPin('Simone', '482139', st)).ok && !(await checkPin('Simone', '1111', st)).ok && !st.m[PROFILES_KEY].includes('482139');
 });
 await t('PIN: blocco dopo 5 errori, sblocco dopo l\'attesa', async () => {
-  const st = fs2(); await setPin('Giovanni', '1234', st); const t0 = 1_000_000; let r;
+  const st = fs2(); await setPin('Giovanni', '123456', st); const t0 = 1_000_000; let r;
   for (let i = 0; i < 5; i++) r = await checkPin('Giovanni', '0000', st, t0);
-  const locked = await checkPin('Giovanni', '1234', st, t0 + 1000);          // PIN giusto ma bloccato
-  const later = await checkPin('Giovanni', '1234', st, t0 + 40_000);        // dopo 30 s
+  const locked = await checkPin('Giovanni', '123456', st, t0 + 1000);          // PIN giusto ma bloccato
+  const later = await checkPin('Giovanni', '123456', st, t0 + 40_000);        // dopo 30 s
   return r.lockedSeconds > 0 && locked.ok === false && locked.lockedSeconds > 0 && later.ok === true;
 });
 await t('PIN non valido rifiutato e profili sconosciuti ignorati', async () => {
@@ -133,6 +133,33 @@ await t('PIN non valido rifiutato e profili sconosciuti ignorati', async () => {
   const p = loadProfiles(st); return bad && !p.Hacker && Object.keys(p).join() === 'Giovanni,Simone' && p.Simone.pin === null;
 });
 await t('dati profili corrotti non rompono nulla', () => { const st = fs2(); st.setItem(PROFILES_KEY, '{rotto'); return loadProfiles(st).Simone.pin === null; });
+
+// --- PIN lungo e avvisi di sicurezza
+import { securityNotices } from '../js/notices.js';
+import { pinHash, randomSalt } from '../js/security.js';
+await t('PIN: i nuovi PIN da 4 cifre sono rifiutati, i vecchi restano verificabili', async () => {
+  const st = fs2(); let bad = false; try { await setPin('Simone', '1234', st); } catch (_) { bad = true; }
+  const salt = randomSalt(); st.setItem(PROFILES_KEY, JSON.stringify({ Simone: { pin: { salt, hash: await pinHash('9876', salt) } } }));
+  return bad && (await checkPin('Simone', '9876', st)).ok === true;
+});
+const ev = (user, action, extra = {}) => ({ user, action, ts: '2026-12-09T10:00:00Z', detail: '', ...extra });
+await t('avvisi: tentativi falliti al mio profilo dall\'ultimo accesso', () => {
+  const l = [ev('Simone', 'login'), ev('Simone', 'logout'), ev('Simone', 'login_failed'), ev('Simone', 'login_failed'), ev('Simone', 'login')];
+  const n = securityNotices(l, 'Simone'); return n.length === 1 && n[0].level === 'alert' && /2 tentativi/.test(n[0].text);
+});
+await t('avvisi: backup importato dall\'altro pilota, manomissione, integrita', () => {
+  const l = [ev('Simone', 'login'), ev('Giovanni', 'backup_import'), ev('Giovanni', 'audit_tamper_detected'), ev('(nessuno)', 'integrity_warning'), ev('Simone', 'login')];
+  return securityNotices(l, 'Simone').length === 3;
+});
+await t('avvisi: nessuno al primo accesso, e non per le mie stesse azioni', () => {
+  const first = [ev('Simone', 'login_failed'), ev('Simone', 'login')];
+  const own = [ev('Simone', 'login'), ev('Simone', 'backup_import'), ev('Simone', 'login')];
+  return securityNotices(first, 'Simone').length === 0 && securityNotices(own, 'Simone').length === 0;
+});
+await t('avvisi: eventi vecchi (prima del mio ultimo accesso) non ricompaiono', () => {
+  const l = [ev('Simone', 'login'), ev('Giovanni', 'backup_import'), ev('Simone', 'login'), ev('Simone', 'logout'), ev('Simone', 'login')];
+  return securityNotices(l, 'Simone').length === 0;
+});
 
 document.getElementById('sum').innerHTML = `<h3 class="${fail ? 'ko' : 'ok'}">${pass} ok, ${fail} falliti</h3>`;
 window.__testResult = { pass, fail };

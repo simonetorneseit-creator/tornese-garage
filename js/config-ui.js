@@ -51,9 +51,9 @@ export function initConfigUI({ goTo, setVehicle }) {
       <h3>PIN di accesso</h3>
       <div class="hrow">Stato: ${p.pin ? '<span class="chip ok">impostato</span>' : '<span class="chip warn">non impostato: chiunque puo\' entrare come ' + esc(user) + '</span>'}</div>
       <div class="hrow" style="margin-top:8px">
-        ${p.pin ? '<label>PIN attuale<input type="password" id="pinCur" inputmode="numeric" maxlength="8" autocomplete="off" style="width:110px"></label>' : ''}
-        <label>Nuovo PIN (4-8 cifre)<input type="password" id="pinNew" inputmode="numeric" maxlength="8" autocomplete="off" style="width:130px"></label>
-        <label>Ripeti<input type="password" id="pinNew2" inputmode="numeric" maxlength="8" autocomplete="off" style="width:110px"></label>
+        ${p.pin ? '<label>PIN attuale<input type="password" id="pinCur" inputmode="numeric" maxlength="10" autocomplete="off" style="width:110px"></label>' : ''}
+        <label>Nuovo PIN (6-10 cifre)<input type="password" id="pinNew" inputmode="numeric" maxlength="10" autocomplete="off" style="width:130px"></label>
+        <label>Ripeti<input type="password" id="pinNew2" inputmode="numeric" maxlength="10" autocomplete="off" style="width:110px"></label>
         <button id="pinSet" class="primary">${p.pin ? 'Cambia PIN' : 'Imposta PIN'}</button>
         ${p.pin ? '<button id="pinDel">Rimuovi PIN</button>' : ''}
       </div>
@@ -95,7 +95,7 @@ export function initConfigUI({ goTo, setVehicle }) {
       const cur = $('#pinCur')?.value ?? '';
       const n1 = $('#pinNew').value;
       const n2 = $('#pinNew2').value;
-      if (!validPin(n1)) flash = '!Il PIN deve avere da 4 a 8 cifre.';
+      if (!validPin(n1)) flash = '!Il PIN deve avere da 6 a 10 cifre.';
       else if (n1 !== n2) flash = '!I due PIN non coincidono.';
       else if (p.pin && !(await checkPin(user, cur)).ok) { flash = '!PIN attuale errato (o profilo bloccato).'; await audit('pin_change_failed', 'PIN attuale errato'); }
       else {

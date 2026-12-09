@@ -20,10 +20,11 @@ export function saveProfiles(p, storage = localStorage) {
   storage.setItem(PROFILES_KEY, JSON.stringify(p));
 }
 
-export const validPin = (pin) => /^\d{4,8}$/.test(pin);
+export const validPin = (pin) => /^[0-9]{6,10}$/.test(pin); // nuovi PIN: 6-10 cifre
+const legacyPin = (pin) => /^[0-9]{4,10}$/.test(pin); // in verifica restano accettati i vecchi PIN da 4 cifre
 
 export async function setPin(name, pin, storage = localStorage) {
-  if (!PROFILES.includes(name) || !validPin(pin)) throw new Error('PIN non valido: 4-8 cifre');
+  if (!PROFILES.includes(name) || !validPin(pin)) throw new Error('PIN non valido: servono da 6 a 10 cifre');
   const all = loadProfiles(storage);
   const salt = randomSalt();
   all[name].pin = { salt, hash: await pinHash(pin, salt) };
@@ -43,7 +44,7 @@ export async function checkPin(name, pin, storage = localStorage, now = Date.now
   const p = all[name];
   if (!p || !p.pin) return { ok: true };
   if (p.lockUntil > now) return { ok: false, lockedSeconds: Math.ceil((p.lockUntil - now) / 1000) };
-  const ok = validPin(pin) && timingSafeEqual(await pinHash(pin, p.pin.salt), p.pin.hash);
+  const ok = legacyPin(pin) && timingSafeEqual(await pinHash(pin, p.pin.salt), p.pin.hash);
   if (ok) {
     p.fails = 0;
     p.lockUntil = 0;
