@@ -1,14 +1,14 @@
 {
-    "version":  "0.5.0",
-    "generated":  "2026-12-09T08:05:06Z",
+    "version":  "0.5.1",
+    "generated":  "2026-12-09T08:38:02Z",
     "files":  {
                   "assets/banner-car.svg":  "ac782bb3140e83b6121c2cf973352b78077b690cb97c834aa02336b886eafbd5",
                   "assets/bg.svg":  "40cfcecf30256ae7d77a3f0c3347bfd849a62c4b01f5be2ea3ae94574c61945f",
                   "assets/logo.svg":  "79ce5c89da67707b0c5b7ffc5128d8e56d3ab19ac0fbce4b8443b0ac4a7f0907",
                   "css/style.css":  "8e77cce3d50b7aeb99c66d8046a90f24e26d025fd8eae564955fcfa9515e89a3",
-                  "index.html":  "6781c5b619730af04f950fac265f3f7fb6bbee7dc0d7a65aed5b8518da1c4379",
+                  "index.html":  "1687aaf86e2d2e6120634117c6b07bc5a26e0e17ab9b419b455bb7be359a79b8",
                   "js/analysis.js":  "a7df25896631720bc75c713165ecae8a06e50bc7f7d7c5e9dff825e63e32c3ce",
-                  "js/app.js":  "ab03b171a924fb742bad9dddb2b470fe3480c456f6cad578f7a777d301feae64",
+                  "js/app.js":  "d6f53d1f6e861a8d45ca16e809637d1345f8d41940fe36927d9f20fde79fccbf",
                   "js/audit.js":  "a37c86b21e21bc28029ec1dcacf34f680b680de6913155dbd824e83a54cded35",
                   "js/config-ui.js":  "6905351aeb6ed01d409d0beec001aa379bb85ee8463d6a9f45ed595c0c52b592",
                   "js/docs.js":  "f04b3ccff18bb06ce51e1c4d5ed12135d3151067202333c8e68fcae624377dc1",
@@ -28,7 +28,7 @@
                   "js/transports/sim.js":  "65e4ab37ecbb7f92c92be1ea8c0e7f1218d31a7099e2cf8956c47c7f59758f0a",
                   "js/transports/webble.js":  "902ee64956c558c6817d7373d3a1c1ee0d08d2b587e8e253449b5103915e4385",
                   "js/transports/webserial.js":  "ebe28b67de80da53d3f6e4b446b07a9fc1023e79f929fc741f205616f29f06a6",
-                  "js/version.js":  "577a21561811f600fefb7098a622c31b1746c3b1b67db432c29d4535a2925ad2",
+                  "js/version.js":  "5b1647c4cbf827c9dc36ba4b46d546030d58398df1a539ea1fd816093f55e07c",
                   "manifest.webmanifest":  "a6436f9f774090c6fd12dcafeb26ccc661e8f10845fe12459dec94c1613d453d",
                   "sw.js":  "f4e6d85766cce2b72c82216c327c1e501cda12176383a9c572fc78953abbebdc"
               }

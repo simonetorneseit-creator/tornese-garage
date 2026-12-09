@@ -52,15 +52,25 @@ const cfg = initConfigUI({
 function applyUser(name, fresh) {
   $('#who').textContent = 'Pilota: ' + name;
   const p = loadProfiles()[name];
-  if (p?.vehicle && [...$('#vehicle').options].some((o) => o.value === p.vehicle)) { $('#vehicle').value = p.vehicle; localStorage.setItem('vehicle', p.vehicle); renderHistory(); renderDocs(); }
+  if (p?.vehicle && [...$('#vehicle').options].some((o) => o.value === p.vehicle)) { $('#vehicle').value = p.vehicle; localStorage.setItem('vehicle', p.vehicle); renderHistory(); }
+  renderDocs(); // aggiorna anche il banner delle scadenze
   if (fresh) showTab(p?.openApp ? 'live' : 'config');
 }
 const gate = initGate(applyUser);
-$('#btnSwitch').onclick = async () => {
+/** Esci: scollega l'auto, svuota dallo schermo i dati letti e torna alla scelta del pilota. */
+async function logout() {
   await audit('logout', '');
   if (S.obd) await disconnect();
+  Object.assign(S, { live: {}, stats: {}, dtcs: null, monitors: null, vin: null, freeze: null, supported: [], info: null, log: [] });
+  $('#liveGrid').innerHTML = '<p class="hint">Connetti per vedere i dati.</p>';
+  for (const id of ['#dtcOut', '#monOut', '#anaOut']) $(id).innerHTML = '<p class="hint">Nessuna lettura ancora.</p>';
+  for (const id of ['#histOut', '#docsOut', '#configOut', '#auditOut', '#alerts']) $(id).innerHTML = '';
+  for (const id of ['#reportOut', '#logOut']) $(id).textContent = '';
+  setStatus('Non connesso');
+  $('#who').textContent = '—';
   gate.show();
-};
+}
+$('#btnSwitch').onclick = logout;
 const sessionUser = currentUser();
 if (PROFILES.includes(sessionUser)) applyUser(sessionUser, false);
 else gate.show();
