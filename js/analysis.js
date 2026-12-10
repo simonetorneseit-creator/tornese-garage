@@ -15,6 +15,18 @@ const RULES = [
   [/^P0217$/, 'alert', () => 'Surriscaldamento motore: fermati appena possibile e controlla livello liquido e ventola.'],
   [/^P056[0-3]$/, 'warn', () => 'Tensione di sistema anomala: controlla batteria, morsetti e alternatore.'],
   [/^P06/, 'warn', () => 'Problema interno alla centralina motore: va letto con strumenti dedicati dal meccanico.'],
+  // --- Ampliamento T02: candele/bobine, detonazione, EGR, turbo, minimo, termostato, olio, cambio, rete
+  [/^P035[1-4]$/, 'warn', () => 'Bobina di accensione (circuito primario/secondario): controlla connettore e bobina del cilindro indicato; spesso causa mancate combustioni.'],
+  [/^P032[78]$/, 'info', () => 'Sensore di detonazione: controlla connettore e cablaggio; un sensore difettoso puo\' far lavorare il motore con anticipo non corretto.'],
+  [/^P040[0-6]$/, 'warn', () => 'Ricircolo gas di scarico (EGR): valvola o sensore EGR, spesso sporchi di carbonio. Possibili sintomi: minimo irregolare, perdita di potenza.'],
+  [/^P0234$|^P0299$|^P023[678]$/, 'warn', () => 'Sovralimentazione (turbo): controlla tubi, raccordi e pressione di boost; una perdita o un attuatore difettoso causa perdita di potenza.'],
+  [/^P050[5-7]$/, 'warn', () => 'Regime minimo fuori norma: controlla corpo farfalla, prese d\'aria parassite e valvola del minimo; spesso e\' sporcizia o aria in ingresso.'],
+  [/^P0125$|^P0128$/, 'warn', () => 'Motore che non raggiunge la temperatura di esercizio: il termostato puo\' essere bloccato aperto. A freddo consuma di piu.'],
+  [/^P048[01]$/, 'info', () => 'Circuito della ventola di raffreddamento: controlla fusibile, relè e connettore della ventola.'],
+  [/^P052[0-3]$/, 'alert', () => 'Pressione dell\'olio motore: ferma l\'auto appena possibile e controlla il livello dell\'olio prima di riprendere la guida.'],
+  [/^P019[6-8]$/, 'info', () => 'Sensore temperatura olio motore: problema di segnale. Il valore letto potrebbe non essere affidabile.'],
+  [/^P07[0-9]{2}$/, 'warn', () => 'Cambio / trasmissione: serve una lettura con strumento dedicato al cambio; la diagnosi motore non basta a stabilire la causa.'],
+  [/^U0073$/, 'alert', () => 'Centralina esclusa dalla rete CAN: controlla batteria, massa e connettori della rete prima di altri interventi.'],
   [/^U/, 'warn', () => 'Errore di comunicazione sulla rete CAN: controlla batteria e connettori; spesso e\' una conseguenza di tensione bassa.'],
 ];
 

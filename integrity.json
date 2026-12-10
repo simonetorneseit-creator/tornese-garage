@@ -1,6 +1,6 @@
 {
-    "version":  "0.8.0",
-    "generated":  "2026-12-10T07:54:41Z",
+    "version":  "0.8.1",
+    "generated":  "2026-12-10T08:10:11Z",
     "files":  {
                   "assets/banner-car.svg":  "ac782bb3140e83b6121c2cf973352b78077b690cb97c834aa02336b886eafbd5",
                   "assets/bg.svg":  "40cfcecf30256ae7d77a3f0c3347bfd849a62c4b01f5be2ea3ae94574c61945f",
@@ -10,7 +10,7 @@
                   "assets/logo.svg":  "79ce5c89da67707b0c5b7ffc5128d8e56d3ab19ac0fbce4b8443b0ac4a7f0907",
                   "css/style.css":  "9049a4f6da55fe4c063dac6aba1344d0f49fae896bc8218d814a3d21fe392117",
                   "index.html":  "451056c22ef2e8f36184fbe7682dd17e7fb6c3ad16b616055e3bd30f0f6acb21",
-                  "js/analysis.js":  "a7df25896631720bc75c713165ecae8a06e50bc7f7d7c5e9dff825e63e32c3ce",
+                  "js/analysis.js":  "ac5ef5d2cc11329cc124da26d7d8f435afd87f8bf0dd62473b3e0735e456a52c",
                   "js/app.js":  "0a3a27eab0c88502b840c520364583e29198fc1ba6652ae964ca8307b4d00c87",
                   "js/audit.js":  "a37c86b21e21bc28029ec1dcacf34f680b680de6913155dbd824e83a54cded35",
                   "js/auto-ui.js":  "aaa315306458de3eb62562e29f94674458d1a692a0469bce4a9aae08735ffa6c",
@@ -24,7 +24,7 @@
                   "js/maintenance.js":  "e12e9c410dfe1ce706e0be3d97dedc3398f9355e327e22ef1b43b76803bf299b",
                   "js/maintenance-ui.js":  "4949d518077383bc76196c39ea9b2717cdd8e6e476063000662e93df8230a6c6",
                   "js/notices.js":  "76d663ecb3c0c9a9f5e1483d6eb4bad31d050944c46bb62392c1279f24eeecc6",
-                  "js/obd/dtc.js":  "f54745bc77d3f321b539e532e4edfc92274f20a899818ef63e9daecbfa3b085c",
+                  "js/obd/dtc.js":  "e689810070a18c6a31678346b3627e400db805a9a901e97f4ed5b8f4be5aea59",
                   "js/obd/elm327.js":  "1f79f967d04215d9c88e7d1fdb467e2287cbe5492bbe4cf2dc4b8943679de2af",
                   "js/obd/monitors.js":  "1d3ced12cbfdf781c2ed10c21549843f2981bf38255fae797797fa8c7ed0523a",
                   "js/obd/parse.js":  "fda8acaa0a6cd82e79f92cd2bbcaa678de0dd3aec6c43b9331ad9aa534cff4b7",
@@ -36,7 +36,7 @@
                   "js/transports/sim.js":  "65e4ab37ecbb7f92c92be1ea8c0e7f1218d31a7099e2cf8956c47c7f59758f0a",
                   "js/transports/webble.js":  "902ee64956c558c6817d7373d3a1c1ee0d08d2b587e8e253449b5103915e4385",
                   "js/transports/webserial.js":  "ebe28b67de80da53d3f6e4b446b07a9fc1023e79f929fc741f205616f29f06a6",
-                  "js/version.js":  "de8d64094024d2801bb5357929a1605f9e76e8d9b51179699de6ac53f96eb807",
+                  "js/version.js":  "8a3bc65c3bfba3c3b178896609e1726562a22a62255f83608e12a321c26f852f",
                   "manifest.webmanifest":  "e7c8ec03d63af1f33ede307e2062ce38cee3eaf2b8a3fd473816e1932a59053f",
                   "sw.js":  "f4e6d85766cce2b72c82216c327c1e501cda12176383a9c572fc78953abbebdc"
               }

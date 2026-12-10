@@ -1,6 +1,6 @@
 # T02 — Database codici guasto e regole di analisi
 
-**Data prevista:** ven 11/12/2026 · **Stato:** da fare · **Dipende da:** —
+**Data prevista:** ven 11/12/2026 · **Stato:** fatto in locale (v0.8.1), test superati su localhost; da pubblicare dopo conferma di Simone (issue #2 ancora aperta) · **Dipende da:** —
 
 ## Obiettivo
 Ampliare le descrizioni dei codici (oggi circa 90 generici) e le regole di analisi in italiano.

@@ -5,7 +5,7 @@
 <script type="module">
 import { assertReadOnly, ForbiddenCommandError } from '../js/obd/safety.js';
 import { parseResponse } from '../js/obd/parse.js';
-import { decodeDtc, dtcsFromMessage, describeDtc } from '../js/obd/dtc.js';
+import { decodeDtc, dtcsFromMessage, describeDtc, DTC_DB } from '../js/obd/dtc.js';
 import { decodePid } from '../js/obd/pids.js';
 import { decodeMonitorStatus } from '../js/obd/monitors.js';
 import { Elm327 } from '../js/obd/elm327.js';
@@ -39,6 +39,19 @@ await t('decodeDtc P0301, P0420, U0100, C0035, B1234', () => decodeDtc(0x03,0x01
 await t('dtcsFromMessage ignora padding 0000', () => eq(dtcsFromMessage([0x43,0x03,0x01,0x04,0x20,0,0]), ['P0301','P0420']));
 await t('dtcsFromMessage con byte conteggio', () => eq(dtcsFromMessage([0x43,0x01,0x03,0x01]), ['P0301']));
 await t('descrizioni: nota e sconosciuta', () => describeDtc('P0420').known && !describeDtc('P1234').known);
+// T02: ampliamento database e regole (valori di test inventati)
+await t('DTC_DB: tutte le chiavi sono codici validi (formato lettera + 4 caratteri)', () => Object.keys(DTC_DB).every((k) => /^[PCBU][0-9A-F]{4}$/.test(k)));
+await t('DTC_DB: ogni descrizione non e vuota', () => Object.values(DTC_DB).every((v) => typeof v === 'string' && v.trim().length > 5));
+await t('nuovi codici generici riconosciuti (P0305, P0405, P0750, U0073)', () => ['P0305','P0405','P0750','U0073'].every((c) => describeDtc(c).known));
+await t('codici Fiat/VW specifici restano sconosciuti (P1xxx, P3xxx)', () => !describeDtc('P1500').known && !describeDtc('P3000').known);
+const an = (stored) => analyze({ dtcs: { stored, pending: [], permanent: [] }, live: null, monitors: null });
+await t('regola bobina: P0351 segnalata come warn sulla bobina', () => an(['P0351']).some((x) => x.level === 'warn' && /Bobina/.test(x.text)));
+await t('regola EGR: P0405 segnalata', () => an(['P0405']).some((x) => /EGR/.test(x.text)));
+await t('regola olio: P0520 e alert', () => an(['P0520']).some((x) => x.level === 'alert' && /olio/.test(x.text)));
+await t('regola cambio: P0750 segnalata come cambio', () => an(['P0750']).some((x) => x.level === 'warn' && /Cambio/.test(x.text)));
+await t('regola minimo: P0505 segnalata', () => an(['P0505']).some((x) => /minimo/.test(x.text)));
+await t('regola CAN: U0073 e alert, U0101 resta generica', () => an(['U0073']).some((x) => x.level === 'alert') && an(['U0101']).some((x) => x.level === 'warn' && /CAN/.test(x.text)));
+await t('codice senza regola e segnalato come non classificato', () => an(['P1500']).some((x) => x.level === 'info' && /non classificato/.test(x.text)));
 
 // --- PID
 await t('rpm 1AF8 = 1726', () => decodePid(0x0c, [0x1a,0xf8]) === 1726);
