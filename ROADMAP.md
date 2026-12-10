@@ -23,4 +23,4 @@ Sabato libero, domenica facoltativa. Simone e in viaggio dal 20 al 23/12 e le fe
 - **Task saltato o incompleto:** ricordarlo e spostare quello e i successivi in avanti, mantenendo ordine e dipendenze (sabato libero, domenica facoltativa, nessun task dal 20 al 27/12). Aggiornare questa tabella, i titoli delle issue e le date; poi commit.
 - **Fine task:** chiudere la issue con un commento su cosa e stato fatto, segnare lo stato nella pagina del task, aggiungere una riga in `docs/CRONOLOGIA.md`.
 - **Dopo ogni modifica al codice:** aumentare `js/version.js`, rilanciare `scripts/make-integrity.ps1`, provare `tests/` su localhost, commit. Il push (pubblicazione) lo conferma Simone a ogni versione.
-- **Sempre:** solo lettura sull'auto; niente installazioni senza chiedere; niente segreti nel repository.
+- **Sempre:** solo lettura sull'auto; niente installazioni senza chiedere; niente segreti e **nessun dato personale** nel repository (vedi CLAUDE.md: controllo `scripts/privacy-check.ps1` prima di commit e push).
