@@ -4,6 +4,7 @@ import { describeDtc } from './obd/dtc.js';
 import { analyze } from './analysis.js';
 import { initDocsUI } from './docs-ui.js';
 import { initAutoUI } from './auto-ui.js';
+import { initMaintUI } from './maintenance-ui.js';
 import { APP_VERSION } from './version.js';
 import { initGate } from './gate.js';
 import { initConfigUI } from './config-ui.js';
@@ -29,8 +30,9 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 const renderDocs = initDocsUI(() => $('#vehicle').value);
 const renderAuto = initAutoUI(() => $('#vehicle').value);
-$('#vehicle').onchange = () => { localStorage.setItem('vehicle', $('#vehicle').value); renderHistory(); renderDocs(); renderAuto(); };
-window.addEventListener('tg-data-changed', () => { renderHistory(); renderAuto(); });
+const renderMaint = initMaintUI(() => $('#vehicle').value);
+$('#vehicle').onchange = () => { localStorage.setItem('vehicle', $('#vehicle').value); renderHistory(); renderDocs(); renderAuto(); renderMaint(); };
+window.addEventListener('tg-data-changed', () => { renderHistory(); renderAuto(); renderMaint(); });
 $('#kind').onchange = () => {
   $('#scLabel').hidden = $('#kind').value !== 'sim';
   $('#baudLabel').hidden = $('#kind').value !== 'serial';
@@ -42,6 +44,7 @@ function showTab(name) {
   if (name === 'history') renderHistory();
   if (name === 'docs') renderDocs();
   if (name === 'auto') renderAuto();
+  if (name === 'maint') renderMaint();
   if (name === 'config') cfg.renderConfig();
   if (name === 'audit') cfg.renderAudit();
 }
@@ -82,7 +85,7 @@ async function logout(reason = '') {
   Object.assign(S, { live: {}, stats: {}, dtcs: null, monitors: null, vin: null, freeze: null, supported: [], info: null, log: [] });
   $('#liveGrid').innerHTML = '<p class="hint">Connetti per vedere i dati.</p>';
   for (const id of ['#dtcOut', '#monOut', '#anaOut']) $(id).innerHTML = '<p class="hint">Nessuna lettura ancora.</p>';
-  for (const id of ['#histOut', '#autoOut', '#docsOut', '#configOut', '#auditOut', '#alerts', '#secNotes']) $(id).innerHTML = '';
+  for (const id of ['#histOut', '#autoOut', '#maintOut', '#docsOut', '#configOut', '#auditOut', '#alerts', '#secNotes']) $(id).innerHTML = '';
   for (const id of ['#reportOut', '#logOut']) $(id).textContent = '';
   setStatus('Non connesso');
   $('#who').textContent = '—';

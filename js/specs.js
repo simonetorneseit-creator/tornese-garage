@@ -10,6 +10,7 @@ export const SPEC_GROUPS = [
     { k: 'plate', l: 'Targa', src: 'v', w: 120, up: true }, { k: 'vin', l: 'Numero di telaio (VIN)', w: 230, up: true, vin: true },
     { k: 'reg', l: 'Prima immatricolazione', t: 'date', src: 'v' }, { k: 'colore', l: 'Colore' },
     { k: 'km', l: 'Km attuali', t: 'number', src: 'v', w: 120 },
+    { k: 'acquisto', l: 'Acquistata il', t: 'date' }, { k: 'prezzoAcquisto', l: 'Prezzo di acquisto (euro)', w: 150 },
   ] },
   { id: 'motore', title: 'Motore e trasmissione', fields: [
     { k: 'alimentazione', l: 'Alimentazione', t: 'select', o: ['Benzina', 'Diesel', 'GPL', 'Metano', 'Ibrida', 'Elettrica'] },
@@ -19,13 +20,14 @@ export const SPEC_GROUPS = [
     { k: 'cambio', l: 'Cambio', t: 'select', o: ['Manuale', 'Automatico', 'Robotizzato', 'CVT'] },
     { k: 'marce', l: 'Marce', t: 'select', o: ['4', '5', '6', '7', '8'] },
     { k: 'trazione', l: 'Trazione', t: 'select', o: ['Anteriore', 'Posteriore', 'Integrale'] },
-    { k: 'euro', l: 'Classe emissioni', t: 'select', o: ['Euro 3', 'Euro 4', 'Euro 5', 'Euro 6', 'Euro 6d-TEMP', 'Euro 6d', 'Euro 6d-ISC-FCM'] },
+    { k: 'euro', l: 'Classe emissioni', t: 'select', o: ['Euro 3', 'Euro 4', 'Euro 5', 'Euro 6', 'Euro 6b', 'Euro 6d-TEMP', 'Euro 6d', 'Euro 6d-ISC-FCM'] },
     { k: 'distribuzione', l: 'Distribuzione', t: 'select', o: ['Cinghia', 'Catena', 'Non so'] },
   ] },
   { id: 'fluidi', title: 'Capacita e fluidi', fields: [
     { k: 'serbatoio', l: 'Serbatoio (litri)', t: 'number', w: 120 },
     { k: 'olioTipo', l: 'Olio motore (specifica)', w: 200 }, { k: 'olioLitri', l: 'Olio (litri)', t: 'number', w: 100 },
     { k: 'refrigerante', l: 'Liquido raffreddamento', w: 200 }, { k: 'freni', l: 'Liquido freni', w: 140 },
+    { k: 'ricambi', l: 'Ricambi abituali (filtri, pneumatici, candele...)', t: 'textarea' },
   ] },
   { id: 'gomme', title: 'Pneumatici e ruote', fields: [
     { k: 'gomme', l: 'Misura pneumatici', w: 170 }, { k: 'cerchi', l: 'Cerchi', w: 120 },

@@ -1,6 +1,6 @@
 # Tornese Garage — calendario
 
-Aggiornato il 10/12/2026. Versione online: v0.6.1 (locale v0.7.0). Le issue su GitHub hanno lo stesso numero del task (T03 = issue 3): https://github.com/simonetorneseit-creator/tornese-garage/issues. Una pagina per ogni task in `docs/tasks/`: ogni sessione legge solo la propria.
+Aggiornato il 10/12/2026. Versione online: v0.7.0 (locale v0.8.0). Le issue su GitHub hanno lo stesso numero del task (T03 = issue 3): https://github.com/simonetorneseit-creator/tornese-garage/issues. Una pagina per ogni task in `docs/tasks/`: ogni sessione legge solo la propria.
 
 ## Calendario
 Sabato libero, domenica facoltativa. Simone e in viaggio dal 20 al 23/12 e le festivita 24-27/12 sono di pausa: nessun task dal 20 al 27/12. Le date "provvisorie" dipendono da qualcosa che non controlliamo (file, consegna dell'adattatore).
@@ -9,7 +9,7 @@ Sabato libero, domenica facoltativa. Simone e in viaggio dal 20 al 23/12 e le fe
 |---|---|---|---|---|
 | T01 | gio 10/12/2026 | Adattatore OBD e sicurezza GitHub | — | [T01](docs/tasks/T01-adattatore-e-github.md) |
 | T02 | ven 11/12/2026 | Database codici guasto e regole di analisi | — | [T02](docs/tasks/T02-database-codici.md) |
-| T03 | lun 14/12/2026 | Sezione manutenzioni | file di Simone | [T03](docs/tasks/T03-manutenzioni.md) |
+| T03 | anticipato al 10/12/2026 (fatto in locale, da pubblicare e importare) | Sezione manutenzioni | file di Simone | [T03](docs/tasks/T03-manutenzioni.md) |
 | T04 | mar 15/12/2026 | Installazione sul PC di Giovanni | — | [T04](docs/tasks/T04-installazione-giovanni.md) |
 | T05 | mer 16/12/2026 (provvisoria) | Prima prova con l'adattatore reale | T01 consegna | [T05](docs/tasks/T05-prima-prova-obd.md) |
 | T06 | gio 17/12/2026 | Sincronizzazione Drive, parte 1: modello dati | — | [T06](docs/tasks/T06-sync-modello-dati.md) |

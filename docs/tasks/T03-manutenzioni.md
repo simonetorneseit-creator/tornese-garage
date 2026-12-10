@@ -1,6 +1,6 @@
 # T03 — Sezione manutenzioni
 
-**Data prevista:** lun 14/12/2026 · **Stato:** da fare · **Dipende da:** file con lo storico dei lavori (da Simone)
+**Data prevista:** lun 14/12/2026 · **Stato:** anticipato al 10/12/2026: scheda Manutenzioni (v0.8.0) e importazione dei due registri Excel fatte e provate in locale; da pubblicare e importare nel browser reale · **Dipende da:** file con lo storico dei lavori (da Simone)
 
 ## Obiettivo
 Importare lo storico degli interventi e aggiungere una sezione con elenco, filtri per auto e modulo con elenchi a tendina.

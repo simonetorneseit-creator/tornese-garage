@@ -178,6 +178,62 @@ await t('collegamenti personali: solo https, niente credenziali o javascript:', 
   && safeHttpsUrl('data:text/html,x') === null && safeHttpsUrl('https://localhost') === null && safeHttpsUrl('x'.repeat(400)) === null);
 await t('collegamenti per marca e campi della scheda', () => brandOf('Fiat Tipo (2015)') === 'Fiat' && brandOf('Volkswagen up! 1.0 benzina (2019)') === 'Volkswagen' && BRAND_LINKS.Fiat.every((l) => l.u.startsWith('https://')) && SPEC_GROUPS.flatMap((g) => g.fields).length > 30);
 
+// --- manutenzioni: importazione sicura, riepiloghi, esportazione (dati inventati)
+import { validatePackage, applyImport, cleanRecord, sortRecords, lastByType, totalsByYear, toCsv, MAINT_TYPES } from '../js/maintenance.js';
+const NAMES = ['Fiat Tipo (2015)', 'Altra auto'];
+const pkgOf = (over = {}) => ({ app: 'tornese-garage', kind: 'import-v1', sources: ['x.xlsx'], vehicles: { 'Fiat Tipo (2015)': {
+  plate: 'AB123CD', reg: '2016-02-16', lastRev: '2026-02-17', km: 100000,
+  spec: { vin: 'WVWZZZ1JZ3W386752', euro: 'Euro 6b', cambio: 'Spaziale', pippo: 'x', note: 'x' },
+  items: [{ label: 'Bollo auto', date: '2027-02-28', note: 'prova' }, { label: 'Pippo', date: '2027-01-01' }],
+  payments: [{ item: 'Bollo auto', amount: '228,99', paidOn: '2026-01-27', note: 'n' }, { item: 'Pippo', amount: '1' }],
+  maintenance: [
+    { date: '2025-11-10', km: 121798, type: 'Olio, filtri e fluidi', what: 'OLIO MOTORE', amount: 45.5, shop: 'EBAY', flags: ['importo da verificare'] },
+    { date: '2024-07-29', km: 100890, type: 'Freni', what: 'FRENI ANT.', amount: null },
+    { date: '2025-13-45', km: -5, type: 'Inventato', what: '<b>x</b>', amount: 'abc' },
+    { date: '2025-01-01', what: '' },
+  ], ...over } } });
+await t('importazione: pacchetto non valido rifiutato', () =>
+  validatePackage(null, NAMES) && validatePackage({ app: 'altro' }, NAMES) && validatePackage({ ...pkgOf(), kind: 'x' }, NAMES)
+  && validatePackage({ app: 'tornese-garage', kind: 'import-v1', vehicles: { 'Auto sconosciuta': {} } }, NAMES)
+  && validatePackage({ app: 'tornese-garage', kind: 'import-v1', vehicles: { 'Fiat Tipo (2015)': { maintenance: 'no' } } }, NAMES)
+  && validatePackage(pkgOf(), NAMES) === null);
+await t('pulizia record: date, km, importi, tipi e testi non validi neutralizzati', () => {
+  const r = cleanRecord({ date: '2025-13-45', km: -5, type: 'Inventato', what: '  <b>x</b>  ', amount: 'abc', note: 'a'.repeat(900), flags: 'no' });
+  const q = cleanRecord({ date: '2025-03-04', km: '1234', type: 'Freni', what: 'Pastiglie', amount: '45,50' });
+  return r.date === '' && r.km === null && r.type === 'Altro' && r.amount === null && r.note.length === 300 && r.flags.length === 0 && r.what === '<b>x</b>' /* escape fatto in visualizzazione */
+    && q.date === '2025-03-04' && q.km === 1234 && q.amount === 45.5 && MAINT_TYPES.includes(q.type);
+});
+await t('importazione: riempie solo cio che e vuoto, scarta campi/voci non ammessi', () => {
+  const db = {}; const s = applyImport(db, pkgOf(), vehicleDocs)['Fiat Tipo (2015)']; const v = db['Fiat Tipo (2015)'];
+  return v.plate === 'AB123CD' && v.reg === '2016-02-16' && v.km === '100000' && v.spec.vin === 'WVWZZZ1JZ3W386752' && v.spec.euro === 'Euro 6b'
+    && !v.spec.cambio && !v.spec.pippo && s.maintenance === 3 && s.payments === 1 && v.items.find((x) => x.label === 'Bollo auto').date === '2027-02-28'
+    && !v.items.some((x) => x.label === 'Pippo') && s.flagged === 1 && v.maintenance.every((r) => r.what);
+});
+await t('importazione: non sovrascrive i dati esistenti e salta i doppioni al secondo passaggio', () => {
+  const db = {}; const v = vehicleDocs(db, 'Fiat Tipo (2015)'); v.plate = 'ZZ999ZZ'; v.km = '150000'; v.spec.vin = 'MIO'; v.items[0].date = '2030-01-01';
+  applyImport(db, pkgOf(), vehicleDocs); const again = applyImport(db, pkgOf(), vehicleDocs)['Fiat Tipo (2015)'];
+  return v.plate === 'ZZ999ZZ' && v.km === '150000' && v.spec.vin === 'MIO' && v.items[0].date === '2030-01-01'
+    && again.maintenance === 0 && again.payments === 0 && again.duplicates === 4 && v.maintenance.length === 3 && v.payments.length === 1;
+});
+await t('km vuoti o zero non diventano "0 km"', () => cleanRecord({ km: null }).km === null && cleanRecord({ km: '' }).km === null && cleanRecord({ km: 0 }).km === null && cleanRecord({ km: '12.5' }).km === 13);
+await t('ordinamento: date recenti prima, senza data in fondo', () => {
+  const l = sortRecords([{ date: '2023-01-01', km: 5, order: 1 }, { date: '', km: 9, order: 2 }, { date: '2025-01-01', km: 1, order: 3 }, { date: '2025-01-01', km: 7, order: 4 }]);
+  return l.map((r) => r.order).join() === '4,3,1,2';
+});
+await t('ultimo intervento per tipo e km trascorsi', () => {
+  const l = [cleanRecord({ date: '2024-01-10', km: 90000, type: 'Freni', what: 'Pastiglie' }), cleanRecord({ date: '2025-06-01', km: 110000, type: 'Freni', what: 'Dischi' })];
+  const rows = lastByType(l, 120000, new Date('2026-06-01T12:00:00')); const r = rows.find((x) => x.what === 'Dischi'); return rows.length === 2 && r.what === 'Dischi' && r.kmSince === 10000 && r.months === 12;
+});
+await t('spese per anno: manutenzione e pagamenti amministrativi', () => {
+  const y = totalsByYear([cleanRecord({ date: '2025-03-01', what: 'a', amount: 100 }), cleanRecord({ date: '2025-05-01', what: 'b', amount: 50.5 }), cleanRecord({ date: '2024-01-01', what: 'c', amount: 10 })],
+    [{ item: 'Bollo auto', amount: '200,00', paidOn: '2025-02-01' }, { item: 'Assicurazione RCA', amount: '300', paidOn: '2025-08-01' }, { item: 'Pippo', amount: '999', paidOn: '2025-08-01' }]);
+  return y[0].year === '2025' && y[0].maint === 150.5 && y[0]['Bollo auto'] === 200 && y[0].total === 650.5 && y[1].total === 10;
+});
+await t('csv: BOM, separatore ; e virgola decimale, testi con ; tra virgolette', () => {
+  const c = toCsv([cleanRecord({ date: '2025-03-01', km: 1000, type: 'Freni', what: 'Pastiglie; dischi', amount: 45.5 })]);
+  return c.charCodeAt(0) === 0xfeff && c.includes('Data;Km;Tipo') && c.includes('"Pastiglie; dischi"') && c.includes(';45,5;');
+});
+
 document.getElementById('sum').innerHTML = `<h3 class="${fail ? 'ko' : 'ok'}">${pass} ok, ${fail} falliti</h3>`;
 window.__testResult = { pass, fail };
 </script></body></html>

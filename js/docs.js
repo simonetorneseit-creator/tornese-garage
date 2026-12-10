@@ -106,6 +106,7 @@ export function vehicleDocs(db, vehicle) {
   v.payments ||= [];
   v.spec ||= {};
   v.myLinks ||= [];
+  v.maintenance ||= [];
   v.checks ||= {};
   return v;
 }
