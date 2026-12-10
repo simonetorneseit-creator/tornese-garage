@@ -1,9 +1,12 @@
 {
-    "version":  "0.6.0",
-    "generated":  "2026-12-09T08:46:48Z",
+    "version":  "0.6.1",
+    "generated":  "2026-12-10T07:08:34Z",
     "files":  {
                   "assets/banner-car.svg":  "ac782bb3140e83b6121c2cf973352b78077b690cb97c834aa02336b886eafbd5",
                   "assets/bg.svg":  "40cfcecf30256ae7d77a3f0c3347bfd849a62c4b01f5be2ea3ae94574c61945f",
+                  "assets/icon-192.png":  "f958a2128b99c122439cb0eb1c7f7b2ed4e8b25c8ce6a7f7713c85b14788762d",
+                  "assets/icon-512.png":  "be680c7636bb96b81bf9424ccb8a8d9017e1911a7f4ffb66924b333861311c45",
+                  "assets/icon-maskable-512.png":  "a9bbfc30e6c5f3de92d64d046a8d5c30bc0f4b6cea0ea0a173d035ce7a287f35",
                   "assets/logo.svg":  "79ce5c89da67707b0c5b7ffc5128d8e56d3ab19ac0fbce4b8443b0ac4a7f0907",
                   "css/style.css":  "8e77cce3d50b7aeb99c66d8046a90f24e26d025fd8eae564955fcfa9515e89a3",
                   "index.html":  "c492c2323f7860d2104b726959870185d8b63246e00b732b3d3261303d32ea7a",
@@ -29,8 +32,8 @@
                   "js/transports/sim.js":  "65e4ab37ecbb7f92c92be1ea8c0e7f1218d31a7099e2cf8956c47c7f59758f0a",
                   "js/transports/webble.js":  "902ee64956c558c6817d7373d3a1c1ee0d08d2b587e8e253449b5103915e4385",
                   "js/transports/webserial.js":  "ebe28b67de80da53d3f6e4b446b07a9fc1023e79f929fc741f205616f29f06a6",
-                  "js/version.js":  "557b61868d8db067b0f83f6b2830a29f2d8b97804ce94eb3d0d0627fe084b195",
-                  "manifest.webmanifest":  "a6436f9f774090c6fd12dcafeb26ccc661e8f10845fe12459dec94c1613d453d",
+                  "js/version.js":  "4e2d3e5d81f249bda17a69c3febfe0c30f14b0b60929f8c24ecf6b9c85024aa8",
+                  "manifest.webmanifest":  "e7c8ec03d63af1f33ede307e2062ce38cee3eaf2b8a3fd473816e1932a59053f",
                   "sw.js":  "f4e6d85766cce2b72c82216c327c1e501cda12176383a9c572fc78953abbebdc"
               }
 }

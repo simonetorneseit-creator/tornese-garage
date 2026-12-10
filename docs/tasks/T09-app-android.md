@@ -1,6 +1,6 @@
 # T09 — App Android
 
-**Data prevista:** mar 29/12/2026 · **Stato:** da fare · **Dipende da:** T08 (stessa toolchain) e T05 (Bluetooth LE verificato)
+**Data prevista:** mar 29/12/2026 · **Stato:** installazione dal browser (PWA) pronta ma non provata su telefono; APK nativo da decidere (vedi docs/INSTALLAZIONE.md) · **Dipende da:** T08 (stessa toolchain) e T05 (Bluetooth LE verificato)
 
 ## Obiettivo
 Impacchettare l'app per Android con Bluetooth Low Energy.

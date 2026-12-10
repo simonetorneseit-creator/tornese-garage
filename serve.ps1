@@ -1,7 +1,7 @@
 # Server locale minimale (solo localhost) per far girare l'app. Uso:  powershell -File serve.ps1
 param([int]$Port = 8080)
 $root = $PSScriptRoot
-$mime = @{ '.html'='text/html; charset=utf-8'; '.js'='text/javascript; charset=utf-8'; '.css'='text/css; charset=utf-8'; '.json'='application/json'; '.svg'='image/svg+xml'; '.txt'='text/plain; charset=utf-8'; '.webmanifest'='application/manifest+json' }
+$mime = @{ '.html'='text/html; charset=utf-8'; '.js'='text/javascript; charset=utf-8'; '.css'='text/css; charset=utf-8'; '.json'='application/json'; '.svg'='image/svg+xml'; '.txt'='text/plain; charset=utf-8'; '.webmanifest'='application/manifest+json'; '.png'='image/png'; '.ico'='image/x-icon' }
 $l = New-Object System.Net.HttpListener
 $l.Prefixes.Add("http://localhost:$Port/")
 $l.Start()

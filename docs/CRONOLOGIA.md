@@ -10,3 +10,9 @@
 - Non verificato: collegamento con adattatore reale, installazione come app su un PC reale, verifica in due passaggi su GitHub.
 - Creati calendario (`ROADMAP.md`) e pagine dei task (`docs/tasks/`).
 - Calendario rimodulato: Simone in viaggio dal 20 al 23/12 e pausa festivita 24-27/12. T08 (Setup Windows) spostato da lun 21/12 a lun 28/12 e T09 (App Android) da mar 22/12 a mar 29/12; ordine e dipendenze invariati. Aggiornati tabella, pagine, titoli delle issue #8 e #9 e milestone.
+
+## 10/12/2026
+- Su richiesta di Simone, anticipato T08/T09: creato il pacchetto di installazione per Windows (`setup-windows/`, `dist/TorneseGarage-Setup.exe` e `.zip`): installa per utente senza amministratore, collegamento Desktop/Start che apre l'app in finestra propria, voce in "App installate", disinstallatore. Provato solo in cartella di prova; non ancora eseguito per davvero ne sul PC di Giovanni. File non firmato.
+- Aggiunte icone PNG (192, 512, maskable) e aggiornato il manifest (app v0.6.1, non ancora pubblicata); `scripts/make-icons.ps1`.
+- Android: documentate l'installazione dal browser (PWA, BLE) e le opzioni per un APK nativo (Capacitor o PWABuilder); in attesa di decisione perche richiedono installazioni. Vedi `docs/INSTALLAZIONE.md`.
+- T01 (adattatore OBD e 2FA GitHub) resta aperto: era il task di oggi.

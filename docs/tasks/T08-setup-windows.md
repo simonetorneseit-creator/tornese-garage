@@ -1,6 +1,6 @@
 # T08 — Setup Windows con installer
 
-**Data prevista:** lun 28/12/2026 · **Stato:** da fare · **Dipende da:** OK di Simone per installare Node
+**Data prevista:** lun 28/12/2026 · **Stato:** versione senza Node completata il 10/12/2026 (setup .exe e .zip, vedi docs/INSTALLAZIONE.md); installer nativo con Node resta opzionale · **Dipende da:** OK di Simone per installare Node
 
 ## Obiettivo
 Creare un programma di installazione per Windows con aggiornamenti.

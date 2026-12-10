@@ -1,6 +1,6 @@
 # Tornese Garage — calendario
 
-Aggiornato il 09/12/2026. Versione online: v0.6.0. Le issue su GitHub hanno lo stesso numero del task (T03 = issue 3): https://github.com/simonetorneseit-creator/tornese-garage/issues. Una pagina per ogni task in `docs/tasks/`: ogni sessione legge solo la propria.
+Aggiornato il 10/12/2026. Versione online: v0.6.0 (locale v0.6.1). Le issue su GitHub hanno lo stesso numero del task (T03 = issue 3): https://github.com/simonetorneseit-creator/tornese-garage/issues. Una pagina per ogni task in `docs/tasks/`: ogni sessione legge solo la propria.
 
 ## Calendario
 Sabato libero, domenica facoltativa. Simone e in viaggio dal 20 al 23/12 e le festivita 24-27/12 sono di pausa: nessun task dal 20 al 27/12. Le date "provvisorie" dipendono da qualcosa che non controlliamo (file, consegna dell'adattatore).
@@ -14,8 +14,8 @@ Sabato libero, domenica facoltativa. Simone e in viaggio dal 20 al 23/12 e le fe
 | T05 | mer 16/12/2026 (provvisoria) | Prima prova con l'adattatore reale | T01 consegna | [T05](docs/tasks/T05-prima-prova-obd.md) |
 | T06 | gio 17/12/2026 | Sincronizzazione Drive, parte 1: modello dati | — | [T06](docs/tasks/T06-sync-modello-dati.md) |
 | T07 | ven 18/12/2026 | Sincronizzazione Drive, parte 2: cartella condivisa | T06 | [T07](docs/tasks/T07-sync-cartella-drive.md) |
-| T08 | lun 28/12/2026 | Setup Windows con installer | OK per installare Node | [T08](docs/tasks/T08-setup-windows.md) |
-| T09 | mar 29/12/2026 | App Android | T08, T05 | [T09](docs/tasks/T09-app-android.md) |
+| T08 | anticipato al 10/12/2026 (fatto in versione semplice) | Setup Windows con installer | OK per installare Node | [T08](docs/tasks/T08-setup-windows.md) |
+| T09 | mar 29/12/2026 (PWA gia pronta; APK da decidere) | App Android | T08, T05 | [T09](docs/tasks/T09-app-android.md) |
 | T10 | lun 11/01/2027 (provvisoria) | Altre centraline in sola lettura | T05 | [T10](docs/tasks/T10-altre-centraline.md) |
 
 ## Regole di lavoro

@@ -43,3 +43,6 @@ Dopo OGNI modifica al codice: aumenta `js/version.js` e rilancia `powershell -Ex
 ## Sincronizzazione tra le due case (proposta)
 - **Software:** pubblicare l'app a un indirizzo web (es. GitHub Pages) e installarla su entrambi i PC da Chrome/Edge ("Installa app"). Il service worker prende l'ultima versione ogni volta che c'e' internet, quindi una modifica fatta da una parte arriva all'altra senza reinstallare. La versione si vede in fondo alla pagina.
 - **Dati** (letture, scadenze, pagamenti, registro): ora restano su ciascun PC. Per averli uguali nelle due case serve un archivio online condiviso (con account e regole di accesso) oppure, come soluzione semplice, lo scambio del file di backup. Da decidere insieme.
+
+## Installazione (Windows e Android)
+Setup per Windows (`dist\TorneseGarage-Setup.exe`, costruito con `setup-windows\make-setup.ps1`) e installazione su Android dal browser: vedi [docs/INSTALLAZIONE.md](docs/INSTALLAZIONE.md).
