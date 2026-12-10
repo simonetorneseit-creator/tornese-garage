@@ -96,3 +96,4 @@ table.audit { width:100%; border-collapse:collapse; font-size:13px; }
 table.audit th, table.audit td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
 table.audit th { position:sticky; top:0; background:#141b2e; color:var(--acc2); font-size:11px; text-transform:uppercase; letter-spacing:.08em; }
 .grow { flex:1; }
+textarea { background:var(--glass2); color:var(--fg); border:1px solid var(--line); border-radius:10px; padding:8px 10px; font:inherit; text-transform:none; letter-spacing:0; resize:vertical; }

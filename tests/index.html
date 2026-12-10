@@ -161,6 +161,23 @@ await t('avvisi: eventi vecchi (prima del mio ultimo accesso) non ricompaiono', 
   return securityNotices(l, 'Simone').length === 0;
 });
 
+// --- scheda auto e collegamenti personali
+import { defaultSpec, fillDefaults, isValidVin, safeHttpsUrl, SPEC_GROUPS } from '../js/specs.js';
+import { brandOf, BRAND_LINKS } from '../js/links.js';
+await t('valori iniziali: solo marca/modello/anno dichiarati, nessun dato tecnico inventato', () => {
+  const t1 = defaultSpec('Fiat Tipo (2015)'); const u = defaultSpec('Volkswagen up! 1.0 benzina (2019)');
+  return t1.marca === 'Fiat' && t1.modello === 'Tipo' && t1.anno === '2015' && Object.keys(t1).length === 3
+    && u.marca === 'Volkswagen' && u.anno === '2019' && u.alimentazione === 'Benzina' && !u.cilindrata && !u.cv && Object.keys(defaultSpec('Altra auto')).length === 0;
+});
+await t('fillDefaults non sovrascrive quanto inserito', () => { const s = { marca: 'Altro', modello: '' }; fillDefaults(s, 'Fiat Tipo (2015)'); return s.marca === 'Altro' && s.modello === 'Tipo'; });
+await t('VIN: casi noti', () => isValidVin('WVWZZZ1JZ3W386752') && !isValidVin('WVWZZZ1JZ3W38675') && !isValidVin('WVWZZZ1JZ3W3867IO') && !isValidVin(''));
+await t('collegamenti personali: solo https, niente credenziali o javascript:', () =>
+  safeHttpsUrl('https://www.fiat.it/') !== null && safeHttpsUrl('example.com/area') === 'https://example.com/area'
+  && safeHttpsUrl('http://example.com') === null // http semplice rifiutato
+  && safeHttpsUrl('javascript:alert(1)') === null && safeHttpsUrl('https://user:pw@example.com') === null
+  && safeHttpsUrl('data:text/html,x') === null && safeHttpsUrl('https://localhost') === null && safeHttpsUrl('x'.repeat(400)) === null);
+await t('collegamenti per marca e campi della scheda', () => brandOf('Fiat Tipo (2015)') === 'Fiat' && brandOf('Volkswagen up! 1.0 benzina (2019)') === 'Volkswagen' && BRAND_LINKS.Fiat.every((l) => l.u.startsWith('https://')) && SPEC_GROUPS.flatMap((g) => g.fields).length > 30);
+
 document.getElementById('sum').innerHTML = `<h3 class="${fail ? 'ko' : 'ok'}">${pass} ok, ${fail} falliti</h3>`;
 window.__testResult = { pass, fail };
 </script></body></html>

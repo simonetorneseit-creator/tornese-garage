@@ -104,6 +104,8 @@ export function vehicleDocs(db, vehicle) {
   const v = db[vehicle];
   v.items = (v.items || []).map(normItem);
   v.payments ||= [];
+  v.spec ||= {};
+  v.myLinks ||= [];
   v.checks ||= {};
   return v;
 }

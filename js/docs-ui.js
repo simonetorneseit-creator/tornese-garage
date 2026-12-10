@@ -49,13 +49,11 @@ export function initDocsUI(getVehicle) {
     const brand = brandOf(name);
     const total = v.payments.reduce((s, p) => s + (parseFloat(String(p.amount).replace(',', '.')) || 0), 0);
 
-    let h = `<h3>Dati — ${esc(name)}</h3><div class="hrow">
-      <label>Targa<input data-v="plate" value="${esc(v.plate)}" maxlength="10" style="width:110px"></label>
-      <label>Immatricolazione<input type="date" data-v="reg" value="${esc(v.reg)}"></label>
+    let h = `<h3>Revisione — ${esc(name)}</h3><div class="hrow">
+      <label>Immatricolazione (dalla scheda Auto)<input type="date" data-v="reg" value="${esc(v.reg)}"></label>
       <label>Ultima revisione<input type="date" data-v="lastRev" value="${esc(v.lastRev)}"></label>
-      <label>Km attuali<input type="number" data-v="km" value="${esc(v.km)}" style="width:110px"></label>
       <button id="dCalc">Calcola prossima revisione</button></div>
-      <p class="hint">Il calcolo e' indicativo (prima revisione al 4° anno, poi ogni 2): conferma sul Portale dell'Automobilista. La targa resta solo su questo dispositivo.</p>`;
+      <p class="hint">Il calcolo e' indicativo (prima revisione al 4° anno, poi ogni 2): conferma sul Portale dell'Automobilista. Targa, km e caratteristiche dell'auto sono nella scheda <b>Auto</b>.</p>`;
 
     h += '<h3>Scadenze e pagamenti</h3>' + v.items.map((it) => {
       const s = itemStatus(it);
@@ -82,7 +80,7 @@ export function initDocsUI(getVehicle) {
     h += '<h3>Da avere in auto</h3><div class="hrow" style="gap:6px 22px">' +
       CHECKLIST.map((c, i) => `<label class="chk"><input type="checkbox" data-chk="${i}" ${v.checks[i] ? 'checked' : ''}> ${esc(c)}</label>`).join('') + '</div>';
 
-    h += '<h3>Servizi ufficiali</h3><div class="links">' + LINKS.map(linkCard).join('') + (brand ? BRAND_LINKS[brand].map(linkCard).join('') : '') + '</div>';
+    h += '<h3>Servizi ufficiali</h3><div class="links">' + LINKS.map(linkCard).join('') + '</div>';
     h += '<p class="hint">Si aprono in una nuova scheda. Nessun dato della tua auto viene inviato a questi siti dall\'app.</p>';
 
     h += `<h3>Backup e calendario</h3><div class="hrow">

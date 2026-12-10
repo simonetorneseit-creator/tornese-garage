@@ -1,6 +1,6 @@
 # Tornese Garage — calendario
 
-Aggiornato il 10/12/2026. Versione online: v0.6.0 (locale v0.6.1). Le issue su GitHub hanno lo stesso numero del task (T03 = issue 3): https://github.com/simonetorneseit-creator/tornese-garage/issues. Una pagina per ogni task in `docs/tasks/`: ogni sessione legge solo la propria.
+Aggiornato il 10/12/2026. Versione online: v0.6.1 (locale v0.7.0). Le issue su GitHub hanno lo stesso numero del task (T03 = issue 3): https://github.com/simonetorneseit-creator/tornese-garage/issues. Una pagina per ogni task in `docs/tasks/`: ogni sessione legge solo la propria.
 
 ## Calendario
 Sabato libero, domenica facoltativa. Simone e in viaggio dal 20 al 23/12 e le festivita 24-27/12 sono di pausa: nessun task dal 20 al 27/12. Le date "provvisorie" dipendono da qualcosa che non controlliamo (file, consegna dell'adattatore).

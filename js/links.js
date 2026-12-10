@@ -23,9 +23,20 @@ export const LINKS = [
     d: 'Verifica se la tua auto e coinvolta: serve il VIN. Esiste anche il richiamo "Stop Drive" (non guidare).' },
 ];
 
+// Indirizzi controllati il 10/12/2026 con una ricerca web. Non e stato trovato un libretto d'uso scaricabile ufficiale
+// per la Tipo (solo altri modelli sul sito Fiat Aftersales) ne per la up! (Volkswagen Italia non risulta offrirlo): non inventati.
 export const BRAND_LINKS = {
-  Fiat: [{ t: 'Richiami Fiat (elenco AlVolante)', u: 'https://www.alvolante.it/problemi/fiat', d: 'Elenco dei richiami ufficiali dei costruttori per Fiat.' }],
-  Volkswagen: [{ t: 'Richiami Volkswagen (elenco AlVolante)', u: 'https://www.alvolante.it/problemi/volkswagen', d: 'Elenco dei richiami ufficiali dei costruttori per Volkswagen.' }],
+  Fiat: [
+    { t: 'Sito Fiat Italia', u: 'https://www.fiat.it/', d: 'Sito ufficiale: concessionari, assistenza e accessori.' },
+    { t: 'Libretti d\'uso Fiat (Aftersales)', u: 'https://aftersales.fiat.com/elum/', d: 'Archivio ufficiale dei libretti di uso e manutenzione: cerca "Tipo". Se il tuo modello non c\'e, usa il libretto cartaceo in auto.' },
+    { t: 'Richiami Fiat (elenco AlVolante)', u: 'https://www.alvolante.it/problemi/fiat', d: 'Elenco dei richiami ufficiali dei costruttori per Fiat.' },
+    { t: 'Albo richiami Fiat (SicurAUTO)', u: 'https://www.sicurauto.it/albo-richiami/fiat', d: 'Richiami per modello, aggiornati ogni settimana (non cerca per telaio).' },
+  ],
+  Volkswagen: [
+    { t: 'Sito Volkswagen Italia', u: 'https://www.volkswagen.it/', d: 'Sito ufficiale: concessionari e assistenza. Il libretto d\'uso digitale non risulta scaricabile: usa quello cartaceo in auto o chiedilo al concessionario.' },
+    { t: 'Richiami Volkswagen (elenco AlVolante)', u: 'https://www.alvolante.it/problemi/volkswagen', d: 'Elenco dei richiami ufficiali dei costruttori per Volkswagen.' },
+    { t: 'Albo richiami Volkswagen (SicurAUTO)', u: 'https://www.sicurauto.it/albo-richiami/volkswagen/', d: 'Richiami per modello, aggiornati ogni settimana (non cerca per telaio).' },
+  ],
 };
 
 export function brandOf(vehicleName) {

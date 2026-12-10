@@ -16,3 +16,6 @@
 - Aggiunte icone PNG (192, 512, maskable) e aggiornato il manifest (app v0.6.1, non ancora pubblicata); `scripts/make-icons.ps1`.
 - Android: documentate l'installazione dal browser (PWA, BLE) e le opzioni per un APK nativo (Capacitor o PWABuilder); in attesa di decisione perche richiedono installazioni. Vedi `docs/INSTALLAZIONE.md`.
 - T01 (adattatore OBD e 2FA GitHub) resta aperto: era il task di oggi.
+- Pubblicata la v0.6.1 (icone PNG per Android). Adattatore OBD non ancora acquistabile: lavoro sull'app senza auto collegata.
+- v0.7.0 (solo locale): nuova scheda "Auto" con le caratteristiche tecniche per ogni auto (identificazione, motore e trasmissione, fluidi, pneumatici, batteria, assicurazione, note; elenchi a tendina), compilata al X% e salvata nel backup; valori iniziali solo quelli dichiarati da Simone (marca, modello, anno, benzina); controllo del VIN; collegamenti per marca (Fiat, Volkswagen) verificati con ricerca web e collegamenti personali (solo https, modifiche nel registro). In Documenti resta il solo calcolo della revisione.
+- Non trovati e quindi NON inseriti: un libretto d'uso scaricabile ufficiale per la Tipo e per la up!, e le pagine ufficiali dei richiami di Fiat e Volkswagen Italia.
